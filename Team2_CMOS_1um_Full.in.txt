@@ -1,0 +1,1003 @@
+# NANENG 301   Team 2   Structure 2   1.0 um target Leff
+# Complete DeckBuild input, R13. ATHENA process, EXTRACT and ATLAS DC tests.
+#
+# LAB RUN
+# 1. Copy only this .in file to a new, writable folder on the lab computer.
+# 2. Open it in DeckBuild. Set the working directory to that folder.
+# 3. Run the entire file from the first line. No saved input files are needed.
+# 4. Keep results.final, all .str, .log and .dat files, and the run output.
+# The three simulator launches request 4 cores. Adjust to the lab if needed.
+#
+# The output prefixes match the original lab runs. This deck creates both.
+# t2r10_*.str  ATHENA snapshots, including all inputs to EXTRACT and ATLAS.
+# t2r11_*      Process profiles, DC logs, bias states and electrical curves.
+# Lengths and depths in um, oxide thickness in angstroms (_A) or nm (_nm).
+# Implant doses in cm^-2, doping in cm^-3, energy in keV and time in min.
+# Sheet resistance in ohm/square, current in A/um and static power in W/um.
+#
+# PROCESS
+# Use the full asymmetric die. Drawn gate lengths are 1.12 and 1.36 um.
+# Report metallurgical lengths separately from the drawn lengths.
+# No intermediate mesh relaxation. The well pickup is at x=13 um.
+# The process saves checkpoints before later steps modify the structure.
+go athena simflags="-P 4"
+
+# 01. Base mesh. Local refinement near gate edges and lateral junctions.
+# The n-well extends to the right boundary of the 14.8 um die.
+line x loc=0.000 spac=0.250
+line x loc=1.000 spac=0.100
+line x loc=1.350 spac=0.125
+line x loc=1.500 spac=0.125
+line x loc=1.750 spac=0.125
+line x loc=2.000 spac=0.125
+line x loc=2.150 spac=0.090
+line x loc=2.290 spac=0.050
+line x loc=2.370 spac=0.010
+line x loc=2.405 spac=0.025
+line x loc=2.440 spac=0.010
+line x loc=2.490 spac=0.023
+line x loc=2.540 spac=0.010
+line x loc=2.650 spac=0.065
+line x loc=2.800 spac=0.125
+line x loc=3.000 spac=0.125
+line x loc=3.200 spac=0.125
+line x loc=3.350 spac=0.065
+line x loc=3.460 spac=0.010
+line x loc=3.510 spac=0.023
+line x loc=3.560 spac=0.010
+line x loc=3.595 spac=0.025
+line x loc=3.630 spac=0.010
+line x loc=3.710 spac=0.050
+line x loc=3.850 spac=0.090
+line x loc=4.000 spac=0.125
+line x loc=4.250 spac=0.125
+line x loc=4.500 spac=0.125
+line x loc=4.650 spac=0.125
+line x loc=5.000 spac=0.100
+line x loc=6.000 spac=0.200
+line x loc=7.000 spac=0.100
+line x loc=7.350 spac=0.125
+line x loc=7.500 spac=0.125
+line x loc=7.750 spac=0.125
+line x loc=8.000 spac=0.125
+line x loc=8.150 spac=0.090
+line x loc=8.235 spac=0.055
+line x loc=8.320 spac=0.010
+line x loc=8.390 spac=0.040
+line x loc=8.480 spac=0.010
+line x loc=8.540 spac=0.018
+line x loc=8.650 spac=0.065
+line x loc=8.800 spac=0.125
+line x loc=9.000 spac=0.125
+line x loc=9.200 spac=0.125
+line x loc=9.350 spac=0.065
+line x loc=9.460 spac=0.018
+line x loc=9.520 spac=0.010
+line x loc=9.610 spac=0.040
+line x loc=9.680 spac=0.010
+line x loc=9.765 spac=0.055
+line x loc=9.850 spac=0.090
+line x loc=10.000 spac=0.125
+line x loc=10.250 spac=0.125
+line x loc=10.500 spac=0.125
+line x loc=10.650 spac=0.125
+line x loc=11.000 spac=0.100
+line x loc=11.600 spac=0.180
+line x loc=12.200 spac=0.100
+line x loc=12.600 spac=0.125
+line x loc=12.750 spac=0.125
+line x loc=13.000 spac=0.125
+line x loc=13.250 spac=0.125
+line x loc=13.400 spac=0.125
+line x loc=13.800 spac=0.100
+line x loc=14.800 spac=0.250
+line y loc=4.00 spac=0.15
+line y loc=6.00 spac=0.15
+
+# 02. 2 um p+ base and 4 um p- epi. Coarse deep layers and finer top layers.
+init silicon orientation=100 c.boron=1e19 two.d space.mul=1
+deposit silicon thick=2.00 c.boron=1e15 divisions=14
+deposit silicon thick=1.00 c.boron=1e15 divisions=7
+deposit silicon thick=0.50 c.boron=1e15 divisions=5
+deposit silicon thick=0.20 c.boron=1e15 divisions=5
+# 10 nm vertical spacing down to 0.30 um, about 8.3 nm in the top 0.10 um.
+deposit silicon thick=0.20 c.boron=1e15 divisions=20
+deposit silicon thick=0.10 c.boron=1e15 divisions=12
+structure outfile=t2r10_02.str
+# STEP 03 - SCREEN OXIDE
+diffus time=10 temp=1000 dryo2
+structure outfile=t2r10_03.str
+# STEP 04 - P-WELL LITHOGRAPHY
+deposit photoresist thick=1.5 divisions=3
+etch photoresist left p1.x=6.0
+structure outfile=t2r10_04.str
+
+# STEP 05 - P-WELL IMPLANT
+implant boron dose=8e12 energy=100 tilt=7 rotation=0 crystal
+etch photoresist all
+structure outfile=t2r10_05.str
+
+# STEP 06 - N-WELL LITHOGRAPHY
+deposit photoresist thick=1.5 divisions=3
+etch photoresist right p1.x=6.0
+structure outfile=t2r10_06.str
+
+# STEP 07 - N-WELL IMPLANT
+implant phosphor dose=1.5e13 energy=150 tilt=7 rotation=0 crystal
+etch photoresist all
+structure outfile=t2r10_07.str
+
+# STEP 08 - TWIN WELL DRIVE-IN
+diffus time=120 temp=1100 nitro
+# 09. Strip the screen oxide after both wells have been driven.
+etch oxide all
+structure outfile=t2r10_08.str
+# STEP 10 - PAD OXIDE
+diffus time=12 temp=1000 dryo2
+structure outfile=t2r10_10.str
+# STEP 11 - NITRIDE
+deposit nitride thick=0.15 divisions=4
+structure outfile=t2r10_11.str
+
+# STEP 12 - LOCOS MASK
+etch nitride left p1.x=1.0
+# Open the field between the PMOS and the well pickup, plus the outer edge.
+etch nitride right p1.x=13.8
+etch nitride start x=11.0 y=-2.0
+etch cont x=11.0 y=1.0
+etch cont x=12.2 y=1.0
+etch done x=12.2 y=-2.0
+etch nitride start x=5.0 y=-2.0
+etch cont x=5.0 y=1.0
+etch cont x=7.0 y=1.0
+etch done x=7.0 y=-2.0
+structure outfile=t2r10_12.str
+
+# STEP 13 - LOCOS
+method compress
+diffus time=120 temp=1000 weto2
+structure outfile=t2r10_13.str
+# STEP 15 - NITRIDE AND PAD OXIDE REMOVAL
+etch nitride all
+etch oxide dry thick=0.030
+structure outfile=t2r10_15.str
+# STEP 16 - PMOS VT ADJUST
+# Protect the pickup. The opening ends over the intermediate field oxide.
+deposit photoresist thick=1.2 divisions=3
+etch photoresist start x=6.00 y=-4.0
+etch cont x=6.00 y=1.0
+etch cont x=11.60 y=1.0
+etch done x=11.60 y=-4.0
+implant boron dose=4e12 energy=10 tilt=7 rotation=0 crystal
+etch photoresist all
+structure outfile=t2r10_16.str
+
+# STEP 17 - GATE OXIDE (DRY O2 + 3% HCL)
+diffus time=20 temp=950 dryo2 hcl.pc=3
+structure outfile=t2r10_17.str
+# 18. Nominal P dose in 0.30 um poly is 1.2e16 cm^-2 before implants.
+# Export both final gate profiles to check activation and counterdoping.
+deposit poly thick=0.30 c.phosphor=4e20 divisions=7
+structure outfile=t2r10_18.str
+
+# STEP 19 - GATE PATTERNING (NMOS 2.44-3.56, PMOS 8.32-9.68)
+etch poly left p1.x=2.44
+etch poly right p1.x=9.68
+etch poly start x=3.56 y=-2.0
+etch cont x=3.56 y=1.0
+etch cont x=8.32 y=1.0
+etch done x=8.32 y=-2.0
+structure outfile=t2r10_19.str
+
+# STEP 20 - NMOS LDD MASK
+deposit photoresist thick=1.2 divisions=3
+etch photoresist left p1.x=6.0
+structure outfile=t2r10_20.str
+
+# STEP 21 - NMOS LDD IMPLANT
+implant phosphor dose=1.5e13 energy=30 tilt=7 rotation=0 crystal
+implant phosphor dose=1.5e13 energy=30 tilt=7 rotation=180 crystal
+etch photoresist all
+structure outfile=t2r10_21.str
+
+# STEP 22 - PMOS SOURCE AND DRAIN
+# Protect the pickup. The opening ends over the intermediate field oxide.
+deposit photoresist thick=1.2 divisions=3
+etch photoresist start x=6.00 y=-4.0
+etch cont x=6.00 y=1.0
+etch cont x=11.60 y=1.0
+etch done x=11.60 y=-4.0
+# PMOS before spacers, keeping a self-aligned junction without a PMOS LDD.
+implant bf2 dose=1.5e15 energy=75 tilt=7 rotation=0 crystal
+implant bf2 dose=1.5e15 energy=75 tilt=7 rotation=180 crystal
+etch photoresist all
+structure outfile=t2r10_22.str
+
+# STEP 23 - SPACER OXIDE
+deposit oxide thick=0.15 divisions=8
+structure outfile=t2r10_23.str
+
+# STEP 24 - SPACER ETCH (5 nm OVERETCH)
+etch oxide dry thick=0.155
+structure outfile=t2r10_24.str
+
+# STEP 25 - NMOS SOURCE AND DRAIN (RESIST PROTECTS PMOS)
+deposit photoresist thick=1.2 divisions=3
+etch photoresist left p1.x=6.0
+# The same mask also opens the n+ pickup inside the n-well.
+etch photoresist right p1.x=11.60
+structure outfile=t2r10_25_mask.str
+implant arsenic dose=2.5e15 energy=60 tilt=7 rotation=0 crystal
+implant arsenic dose=2.5e15 energy=60 tilt=7 rotation=180 crystal
+etch photoresist all
+structure outfile=t2r10_25.str
+
+# STEP 26 - RTA
+diffus time=0.5 temp=1050 nitro
+structure outfile=t2r10_26.str
+# STEP 27 - ILD
+deposit oxide thick=0.50 divisions=5
+structure outfile=t2r10_27.str
+
+# STEP 28 - NMOS SOURCE CONTACT
+etch oxide start x=1.50 y=-2.0
+etch cont x=1.50 y=1.0
+etch cont x=2.00 y=1.0
+etch done x=2.00 y=-2.0
+
+# STEP 29 - NMOS GATE CONTACT
+etch oxide start x=2.80 y=-2.0
+etch cont x=2.80 y=-0.10
+etch cont x=3.20 y=-0.10
+etch done x=3.20 y=-2.0
+
+# STEP 30 - NMOS DRAIN CONTACT
+etch oxide start x=4.00 y=-2.0
+etch cont x=4.00 y=1.0
+etch cont x=4.50 y=1.0
+etch done x=4.50 y=-2.0
+
+# STEP 31 - PMOS SOURCE CONTACT
+etch oxide start x=7.50 y=-2.0
+etch cont x=7.50 y=1.0
+etch cont x=8.00 y=1.0
+etch done x=8.00 y=-2.0
+
+# STEP 32 - PMOS GATE CONTACT
+etch oxide start x=8.80 y=-2.0
+etch cont x=8.80 y=-0.10
+etch cont x=9.20 y=-0.10
+etch done x=9.20 y=-2.0
+
+# STEP 33 - PMOS DRAIN CONTACT
+etch oxide start x=10.00 y=-2.0
+etch cont x=10.00 y=1.0
+etch cont x=10.50 y=1.0
+etch done x=10.50 y=-2.0
+# 33b. Extra n-well tap contact. It is isolated from the PMOS p+ drain.
+etch oxide start x=12.75 y=-2.0
+etch cont x=12.75 y=1.0
+etch cont x=13.25 y=1.0
+etch done x=13.25 y=-2.0
+structure outfile=t2r10_33.str
+
+# STEP 34 - ALUMINUM
+deposit aluminum thick=0.60 divisions=4
+structure outfile=t2r10_34.str
+
+# STEP 35 - ALUMINUM PATTERNING
+etch aluminum left p1.x=1.35
+etch aluminum right p1.x=13.40
+etch aluminum start x=10.65 y=-2.0
+etch cont x=10.65 y=1.0
+etch cont x=12.60 y=1.0
+etch done x=12.60 y=-2.0
+etch aluminum start x=2.15 y=-2.0
+etch cont x=2.15 y=1.0
+etch cont x=2.65 y=1.0
+etch done x=2.65 y=-2.0
+
+etch aluminum start x=3.35 y=-2.0
+etch cont x=3.35 y=1.0
+etch cont x=3.85 y=1.0
+etch done x=3.85 y=-2.0
+
+etch aluminum start x=4.65 y=-2.0
+etch cont x=4.65 y=1.0
+etch cont x=7.35 y=1.0
+etch done x=7.35 y=-2.0
+
+etch aluminum start x=8.15 y=-2.0
+etch cont x=8.15 y=1.0
+etch cont x=8.65 y=1.0
+etch done x=8.65 y=-2.0
+
+etch aluminum start x=9.35 y=-2.0
+etch cont x=9.35 y=1.0
+etch cont x=9.85 y=1.0
+etch done x=9.85 y=-2.0
+structure outfile=t2r10_35.str
+
+# STEP 36 - ELECTRODES
+electrode name=nsource x=1.75
+electrode name=ngate x=3.00
+electrode name=ndrain x=4.25
+electrode name=psource x=7.75
+electrode name=pgate x=9.00
+electrode name=pdrain x=10.25
+electrode name=ntap x=13.00
+electrode name=substrate backside
+
+# STEP 37 - FINAL STRUCTURE
+structure outfile=t2r10_final.str
+
+# ======================================================================
+# EXTRACT from the snapshots just written. No other process run is needed.
+# The well drive snapshot is taken after the screen oxide strip. Compare
+# field oxide just after growth and before ILD deposition separately.
+# Surface profiles use signed net doping to distinguish p and n regions.
+# A missing sign change at the PMOS interface means no resolvable junction
+# pair on that cut. Deeper PMOS results are explicitly labeled as proxies.
+# ======================================================================
+extract init infile="t2r10_03.str"
+extract name="Screen_A" thickness material="SiO~2" mat.occno=1 x.val=3.0
+extract name="Screen_nm" ($"Screen_A" / 10.0)
+extract init infile="t2r10_08.str"
+# ----------------------------------------------------------------------
+# A. Initial wells BEFORE adjust, LOCOS and S/D. Use x=3 and 9 throughout.
+# ----------------------------------------------------------------------
+extract name="Si_prepad_A" thickness material="Silicon" mat.occno=1 x.val=6.0
+extract name="PW_drive_surf" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=3.0
+extract name="NW_drive_surf" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=9.0
+extract name="PW_drive_Bpeak" max(curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0,x.min=0 x.max=1.0))
+extract name="NW_drive_Ppeak" max.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=9.0 region.occno=1
+extract name="NW_drive_um" xj material="Silicon" mat.occno=1 x.val=9.0 junc.occno=1
+extract name="NW_drive_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=9.0) outfile="t2r11_NW_drive_net.dat"
+extract name="PW_drive_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=3.0) outfile="t2r11_PW_drive_net.dat"
+# P-well and epi are both p-type. Use first descending total B = 2*Nepi.
+# A rising substrate tail can obscure this contour. In that case label a
+# 3*Nepi proxy separately or leave the exported profile for inspection.
+extract name="PW_drive_B" curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0) outfile="t2r11_PW_drive_B.dat"
+extract name="Bmin_drive" min(curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=3.0))
+if cond = ( $Bmin_drive < 2.0e15 )
+extract name="PW_drive_at2e15_um" x.val from curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0) where y.val=2.0e15 and val.occno=1
+else
+if cond = ( $Bmin_drive < 3.0e15 )
+extract name="PW_drive_at3e15_um" x.val from curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0) where y.val=3.0e15 and val.occno=1
+if.end
+if.end
+extract init infile="t2r10_10.str"
+extract name="Pad_A" thickness material="SiO~2" mat.occno=1 x.val=6.0
+extract name="Pad_nm" ($"Pad_A" / 10.0)
+extract name="Si_padded_A" thickness material="Silicon" mat.occno=1 x.val=6.0
+extract init infile="t2r10_13.str"
+# ----------------------------------------------------------------------
+# B. Matched LOCOS measurements at the middle of the central field.
+# ----------------------------------------------------------------------
+extract name="FOX_grown_A" thickness material="SiO~2" mat.occno=1 x.val=6.0
+extract name="FOX_grown_nm" ($"FOX_grown_A" / 10.0)
+extract name="Si_LOCOS_A" thickness material="Silicon" mat.occno=1 x.val=6.0
+extract name="Si_field_nm" (($"Si_prepad_A" - $"Si_LOCOS_A") / 10.0)
+extract name="dRatio" (($"Si_prepad_A" - $"Si_LOCOS_A") / $"FOX_grown_A")
+extract name="dRatio_wet_only" (($"Si_padded_A" - $"Si_LOCOS_A") / ($"FOX_grown_A" - $"Pad_A"))
+extract init infile="t2r10_15.str"
+extract name="FOX_after_strip_A" thickness material="SiO~2" mat.occno=1 x.val=6.0
+extract name="FOX_after_strip_nm" ($"FOX_after_strip_A" / 10.0)
+extract init infile="t2r10_17.str"
+extract name="N_grown_A" thickness material="SiO~2" mat.occno=1 x.val=3.0
+extract name="N_grown_nm" ($"N_grown_A" / 10.0)
+extract name="P_grown_A" thickness material="SiO~2" mat.occno=1 x.val=9.0
+extract name="P_grown_nm" ($"P_grown_A" / 10.0)
+extract init infile="t2r10_26.str"
+extract name="FOX_preILD_A" thickness material="SiO~2" mat.occno=1 x.val=6.0
+extract name="FOX_preILD_nm" ($"FOX_preILD_A" / 10.0)
+# C. Final structure. Export raw signed profiles before derived quantities.
+# ----------------------------------------------------------------------
+extract init infile="t2r10_final.str"
+# Open the final structure directly for the full TonyPlot net-doping contour.
+# Each vertical cut runs from local Si surface through substrate.
+# Overlay net/B/P/As traces for each cut. Keep signs for zero interpolation.
+# NS, x=1.75 um
+extract name="NS_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=1.75) outfile="t2r11_NS_net.dat"
+extract name="NS_B" curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=1.75) outfile="t2r11_NS_B.dat"
+extract name="NS_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=1.75) outfile="t2r11_NS_P.dat"
+extract name="NS_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=1.75) outfile="t2r11_NS_As.dat"
+# NC, x=3.0 um
+extract name="NC_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=3.0) outfile="t2r11_NC_net.dat"
+extract name="NC_B" curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=3.0) outfile="t2r11_NC_B.dat"
+extract name="NC_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=3.0) outfile="t2r11_NC_P.dat"
+extract name="NC_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=3.0) outfile="t2r11_NC_As.dat"
+# ND, x=4.25 um
+extract name="ND_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=4.25) outfile="t2r11_ND_net.dat"
+extract name="ND_B" curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=4.25) outfile="t2r11_ND_B.dat"
+extract name="ND_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=4.25) outfile="t2r11_ND_P.dat"
+extract name="ND_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=4.25) outfile="t2r11_ND_As.dat"
+# PS, x=7.75 um
+extract name="PS_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=7.75) outfile="t2r11_PS_net.dat"
+extract name="PS_B" curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=7.75) outfile="t2r11_PS_B.dat"
+extract name="PS_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=7.75) outfile="t2r11_PS_P.dat"
+extract name="PS_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=7.75) outfile="t2r11_PS_As.dat"
+# PC, x=9.0 um
+extract name="PC_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=9.0) outfile="t2r11_PC_net.dat"
+extract name="PC_B" curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=9.0) outfile="t2r11_PC_B.dat"
+extract name="PC_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=9.0) outfile="t2r11_PC_P.dat"
+extract name="PC_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=9.0) outfile="t2r11_PC_As.dat"
+# PD, x=10.25 um
+extract name="PD_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=10.25) outfile="t2r11_PD_net.dat"
+extract name="PD_B" curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=10.25) outfile="t2r11_PD_B.dat"
+extract name="PD_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=10.25) outfile="t2r11_PD_P.dat"
+extract name="PD_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=10.25) outfile="t2r11_PD_As.dat"
+# LDD_L, x=2.37 um
+extract name="LDD_L_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=2.37) outfile="t2r11_LDD_L_net.dat"
+extract name="LDD_L_B" curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=2.37) outfile="t2r11_LDD_L_B.dat"
+extract name="LDD_L_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=2.37) outfile="t2r11_LDD_L_P.dat"
+extract name="LDD_L_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=2.37) outfile="t2r11_LDD_L_As.dat"
+# LDD_R, x=3.63 um
+extract name="LDD_R_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=3.63) outfile="t2r11_LDD_R_net.dat"
+extract name="LDD_R_B" curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.63) outfile="t2r11_LDD_R_B.dat"
+extract name="LDD_R_P" curve(depth,impurity="Phosphorus" material="Silicon" \
+    mat.occno=1 x.val=3.63) outfile="t2r11_LDD_R_P.dat"
+extract name="LDD_R_As" curve(depth,impurity="Arsenic" material="Silicon" \
+    mat.occno=1 x.val=3.63) outfile="t2r11_LDD_R_As.dat"
+extract name="N_poly_net" curve(depth,impurity="Net Doping" material="Polysilicon" \
+    mat.occno=1 x.val=3) outfile="t2r11_N_poly_net.dat"
+extract name="P_poly_net" curve(depth,impurity="Net Doping" material="Polysilicon" \
+    mat.occno=1 x.val=9) outfile="t2r11_P_poly_net.dat"
+extract name="tap_net" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=13.0) outfile="t2r11_tap_net.dat"
+# ----------------------------------------------------------------------
+# D. Gate dimensions and oxide thicknesses. No mask-length substitution.
+# ----------------------------------------------------------------------
+extract name="N_tox_A" thickness material="SiO~2" mat.occno=1 x.val=3
+extract name="N_tox_nm" ($"N_tox_A" / 10.0)
+extract name="N_poly_min" min.bound material="Polysilicon" mat.occno=1 y.val=-0.15
+extract name="N_poly_max" max.bound material="Polysilicon" mat.occno=1 y.val=-0.15
+extract name="Lg_N_um" ($"N_poly_max" - $"N_poly_min")
+extract name="Ysi_N" min.bound material="Silicon" mat.occno=1 x.val=3
+extract name="Ycut_N" ($"Ysi_N" + 0.005)
+extract name="P_tox_A" thickness material="SiO~2" mat.occno=1 x.val=9
+extract name="P_tox_nm" ($"P_tox_A" / 10.0)
+extract name="P_poly_min" min.bound material="Polysilicon" mat.occno=2 y.val=-0.15
+extract name="P_poly_max" max.bound material="Polysilicon" mat.occno=2 y.val=-0.15
+extract name="Lg_P_um" ($"P_poly_max" - $"P_poly_min")
+extract name="Ysi_P" min.bound material="Silicon" mat.occno=1 x.val=9
+extract name="Ycut_P" ($"Ysi_P" + 0.005)
+# ----------------------------------------------------------------------
+# E. Depths, surface and peak concentrations, and sheet resistances.
+# ----------------------------------------------------------------------
+# XJ is relative to the local silicon surface. S and D are separate.
+extract name="NS_xj_um" xj material="Silicon" mat.occno=1 x.val=1.75 junc.occno=1
+extract name="NS_peak" max.conc impurity="Arsenic" material="Silicon" mat.occno=1 x.val=1.75 region.occno=1
+extract name="NS_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=1.75 region.occno=1
+extract name="NS_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=1.75
+extract name="NS_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=1.75) where x.val=0.0
+extract name="NC_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=3.0
+extract name="NC_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=3.0) where x.val=0.0
+extract name="ND_xj_um" xj material="Silicon" mat.occno=1 x.val=4.25 junc.occno=1
+extract name="ND_peak" max.conc impurity="Arsenic" material="Silicon" mat.occno=1 x.val=4.25 region.occno=1
+extract name="ND_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=4.25 region.occno=1
+extract name="ND_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=4.25
+extract name="ND_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=4.25) where x.val=0.0
+extract name="PS_xj_um" xj material="Silicon" mat.occno=1 x.val=7.75 junc.occno=1
+extract name="PS_peak" max.conc impurity="Boron" material="Silicon" mat.occno=1 x.val=7.75 region.occno=1
+extract name="PS_Rs" p.sheet.res material="Silicon" mat.occno=1 x.val=7.75 region.occno=1
+extract name="PS_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=7.75
+extract name="PS_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=7.75) where x.val=0.0
+extract name="PC_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=9.0
+extract name="PC_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=9.0) where x.val=0.0
+extract name="PD_xj_um" xj material="Silicon" mat.occno=1 x.val=10.25 junc.occno=1
+extract name="PD_peak" max.conc impurity="Boron" material="Silicon" mat.occno=1 x.val=10.25 region.occno=1
+extract name="PD_Rs" p.sheet.res material="Silicon" mat.occno=1 x.val=10.25 region.occno=1
+extract name="PD_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=10.25
+extract name="PD_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=10.25) where x.val=0.0
+extract name="LDD_L_xj_um" xj material="Silicon" mat.occno=1 x.val=2.37 junc.occno=1
+extract name="LDD_L_peak" max.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=2.37 region.occno=1
+extract name="LDD_L_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=2.37 region.occno=1
+extract name="LDD_L_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=2.37
+extract name="LDD_L_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=2.37) where x.val=0.0
+extract name="LDD_R_xj_um" xj material="Silicon" mat.occno=1 x.val=3.63 junc.occno=1
+extract name="LDD_R_peak" max.conc impurity="Phosphorus" material="Silicon" mat.occno=1 x.val=3.63 region.occno=1
+extract name="LDD_R_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=3.63 region.occno=1
+extract name="LDD_R_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=3.63
+extract name="LDD_R_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=3.63) where x.val=0.0
+extract name="tap_surf_mag" surf.conc impurity="Net Doping" material="Silicon" mat.occno=1 x.val=13.0
+extract name="tap_surf_net" y.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=13.0) where x.val=0.0
+extract name="NW_under_PS_um" xj material="Silicon" mat.occno=1 x.val=7.75 junc.occno=2
+# PMOS nominal stack is p-adjust / n-well / p- epi. Inspect PC_net.
+# SURF.CONC reported a magnitude on this installation. Test the signed
+# profile at the surface and its shallow minimum to identify a buried cap.
+# NC is p-type. Bound both searches to exclude p+ substrate entirely.
+extract name="NC_min_net" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=3,x.min=0.0 x.max=0.35))
+extract name="NC_peak_acceptor" abs($"NC_min_net")
+extract name="NC_peak_B" max(curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3,x.min=0.0 x.max=0.35))
+extract name="PC_min_net" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 x.val=9,x.min=0.0 x.max=0.15))
+extract name="PC_peak_B" max(curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=9,x.min=0.0 x.max=0.15))
+if cond = ( $PC_min_net < 0 )
+extract name="PC_peak_acceptor" abs($"PC_min_net")
+if cond = ( $PC_surf_net < 0 )
+extract name="Vtp_top_um" (0.0)
+extract name="Vtp_bottom_um" xj material="Silicon" mat.occno=1 x.val=9 junc.occno=1
+extract name="NW_final_um" xj material="Silicon" mat.occno=1 x.val=9 junc.occno=2
+extract name="NW_body_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=9 region.occno=2
+else
+# Buried p-type pocket under an n-type surface.
+extract name="Vtp_top_um" xj material="Silicon" mat.occno=1 x.val=9 junc.occno=1
+extract name="Vtp_bottom_um" xj material="Silicon" mat.occno=1 x.val=9 junc.occno=2
+extract name="NW_final_um" xj material="Silicon" mat.occno=1 x.val=9 junc.occno=3
+extract name="NW_body_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=9 region.occno=3
+if.end
+else
+# No p-type reversal at the gate center. No Vtp XJ exists.
+extract name="NW_final_um" xj material="Silicon" mat.occno=1 x.val=9 junc.occno=1
+extract name="NW_body_Rs" n.sheet.res material="Silicon" mat.occno=1 x.val=9 region.occno=1
+if.end
+# P-well and epi are both p-type. Use first descending total B = 2*Nepi.
+# A rising substrate tail can obscure this contour. In that case label a
+# 3*Nepi proxy separately or leave the exported profile for inspection.
+extract name="PW_final_B" curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0) outfile="t2r11_PW_final_B.dat"
+extract name="Bmin_final" min(curve(depth,impurity="Boron" material="Silicon" mat.occno=1 x.val=3.0))
+if cond = ( $Bmin_final < 2.0e15 )
+extract name="PW_final_at2e15_um" x.val from curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0) where y.val=2.0e15 and val.occno=1
+else
+if cond = ( $Bmin_final < 3.0e15 )
+extract name="PW_final_at3e15_um" x.val from curve(depth,impurity="Boron" material="Silicon" \
+    mat.occno=1 x.val=3.0) where y.val=3.0e15 and val.occno=1
+if.end
+if.end
+# For the channel use mobile inversion carriers in a biased 1-D MOS cut.
+# The nominal gate bias is relative to the local grounded body, zero VDS.
+# This differs from zero-bias p-well/substrate or n-well resistance.
+# With a buried cap the PMOS hole path can be in the second Si region.
+extract start material="Polysilicon" mat.occno=1 x.val=3.0 bias=5.0
+extract done name="NC_Rs_on_5V" n.sheet.res material="Silicon" mat.occno=1 x.val=3.0 region.occno=1
+if cond = ( $PC_surf_net > 0 )
+if cond = ( $PC_min_net < 0 )
+extract start material="Polysilicon" mat.occno=1 x.val=9.0 bias=-5.0
+extract done name="PC_Rs_buried_5V" p.sheet.res material="Silicon" mat.occno=1 x.val=9.0 region.occno=2
+if.end
+if.end
+extract start material="Polysilicon" mat.occno=1 x.val=9.0 bias=-5.0
+extract done name="PC_Rs_on_5V" p.sheet.res material="Silicon" mat.occno=1 x.val=9.0 region.occno=1
+# ----------------------------------------------------------------------
+# F. Lateral metallurgical lengths from signed net doping, never abs(net).
+# ----------------------------------------------------------------------
+# At these heights LOCOS separates Si into NMOS, PMOS and tap segments.
+# DEPTH runs from the start of each material segment. Convert wafer source,
+# gate and drain centers to this local axis with MIN.BOUND. Search left and
+# right halves independently to exclude junctions next to field isolation.
+# Every cut writes a raw curve. Xleft and Xright below are wafer coordinates.
+# pair_found=0 means no resolved pair on that cut. Never substitute Lg.
+# N05 at wafer y = Ycut_N
+extract name="N05_x0" min.bound material="Silicon" mat.occno=1 y.val=$"Ycut_N"
+extract name="N05_lateral" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N") outfile="t2r11_N05_lateral.dat"
+extract name="N05_lo" (1.75 - $"N05_x0")
+extract name="N05_mid" (3 - $"N05_x0")
+extract name="N05_hi" (4.25 - $"N05_x0")
+extract name="N05_Lmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N",x.min=$"N05_lo" x.max=$"N05_mid"))
+extract name="N05_Lmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N",x.min=$"N05_lo" x.max=$"N05_mid"))
+extract name="N05_Rmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N",x.min=$"N05_mid" x.max=$"N05_hi"))
+extract name="N05_Rmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N",x.min=$"N05_mid" x.max=$"N05_hi"))
+extract name="N05_Lsign" ($"N05_Lmin" * 1e-18 * $"N05_Lmax" * 1e-18)
+extract name="N05_Rsign" ($"N05_Rmin" * 1e-18 * $"N05_Rmax" * 1e-18)
+if cond = ( $N05_Lsign < 0 )
+if cond = ( $N05_Rsign < 0 )
+extract name="N05_pair_found" (1.0)
+extract name="N05_L" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N",x.min=$"N05_lo" x.max=$"N05_mid") where y.val=0 and val.occno=1
+extract name="N05_XL_um" ($"N05_x0" + $"N05_L")
+extract name="N05_R" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=1 y.val=$"Ycut_N",x.min=$"N05_mid" x.max=$"N05_hi") where y.val=0 and val.occno=1
+extract name="N05_XR_um" ($"N05_x0" + $"N05_R")
+extract name="Leff_NMOS_um" ($"N05_R" - $"N05_L")
+else
+extract name="N05_pair_found" (0.0)
+if.end
+else
+extract name="N05_pair_found" (0.0)
+if.end
+# P05 at wafer y = Ycut_P
+extract name="P05_x0" min.bound material="Silicon" mat.occno=2 y.val=$"Ycut_P"
+extract name="P05_lateral" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P") outfile="t2r11_P05_lateral.dat"
+extract name="P05_lo" (7.75 - $"P05_x0")
+extract name="P05_mid" (9 - $"P05_x0")
+extract name="P05_hi" (10.25 - $"P05_x0")
+extract name="P05_Lmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P",x.min=$"P05_lo" x.max=$"P05_mid"))
+extract name="P05_Lmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P",x.min=$"P05_lo" x.max=$"P05_mid"))
+extract name="P05_Rmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P",x.min=$"P05_mid" x.max=$"P05_hi"))
+extract name="P05_Rmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P",x.min=$"P05_mid" x.max=$"P05_hi"))
+extract name="P05_Lsign" ($"P05_Lmin" * 1e-18 * $"P05_Lmax" * 1e-18)
+extract name="P05_Rsign" ($"P05_Rmin" * 1e-18 * $"P05_Rmax" * 1e-18)
+if cond = ( $P05_Lsign < 0 )
+if cond = ( $P05_Rsign < 0 )
+extract name="P05_pair_found" (1.0)
+extract name="P05_L" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P",x.min=$"P05_lo" x.max=$"P05_mid") where y.val=0 and val.occno=1
+extract name="P05_XL_um" ($"P05_x0" + $"P05_L")
+extract name="P05_R" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ycut_P",x.min=$"P05_mid" x.max=$"P05_hi") where y.val=0 and val.occno=1
+extract name="P05_XR_um" ($"P05_x0" + $"P05_R")
+extract name="Leff_PMOS_surface_um" ($"P05_R" - $"P05_L")
+else
+extract name="P05_pair_found" (0.0)
+if.end
+else
+extract name="P05_pair_found" (0.0)
+if.end
+# With a continuous p-type adjust layer, P05 has no central sign change.
+# Only report the following as depth-specific PMOS proxies. The 0.120 um
+# cut reproduces the original wafer-height convention for comparison.
+extract name="Yold_P" (0.120)
+# P120 at wafer y = Yold_P
+extract name="P120_x0" min.bound material="Silicon" mat.occno=2 y.val=$"Yold_P"
+extract name="P120_lateral" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P") outfile="t2r11_P120_lateral.dat"
+extract name="P120_lo" (7.75 - $"P120_x0")
+extract name="P120_mid" (9 - $"P120_x0")
+extract name="P120_hi" (10.25 - $"P120_x0")
+extract name="P120_Lmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P",x.min=$"P120_lo" x.max=$"P120_mid"))
+extract name="P120_Lmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P",x.min=$"P120_lo" x.max=$"P120_mid"))
+extract name="P120_Rmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P",x.min=$"P120_mid" x.max=$"P120_hi"))
+extract name="P120_Rmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P",x.min=$"P120_mid" x.max=$"P120_hi"))
+extract name="P120_Lsign" ($"P120_Lmin" * 1e-18 * $"P120_Lmax" * 1e-18)
+extract name="P120_Rsign" ($"P120_Rmin" * 1e-18 * $"P120_Rmax" * 1e-18)
+if cond = ( $P120_Lsign < 0 )
+if cond = ( $P120_Rsign < 0 )
+extract name="P120_pair_found" (1.0)
+extract name="P120_L" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P",x.min=$"P120_lo" x.max=$"P120_mid") where y.val=0 and val.occno=1
+extract name="P120_XL_um" ($"P120_x0" + $"P120_L")
+extract name="P120_R" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Yold_P",x.min=$"P120_mid" x.max=$"P120_hi") where y.val=0 and val.occno=1
+extract name="P120_XR_um" ($"P120_x0" + $"P120_R")
+extract name="Leff_PMOS_y120_proxy_um" ($"P120_R" - $"P120_L")
+else
+extract name="P120_pair_found" (0.0)
+if.end
+else
+extract name="P120_pair_found" (0.0)
+if.end
+if cond = ( $PC_min_net < 0 )
+# Only attempt the second Si segment above the field-oxide bottom.
+if cond = ( $Vtp_bottom_um < 0.18 )
+extract name="Ybelow_P" ($"Ysi_P" + $"Vtp_bottom_um" + 0.015)
+# Pdeep at wafer y = Ybelow_P
+extract name="Pdeep_x0" min.bound material="Silicon" mat.occno=2 y.val=$"Ybelow_P"
+extract name="Pdeep_lateral" curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P") outfile="t2r11_Pdeep_lateral.dat"
+extract name="Pdeep_lo" (7.75 - $"Pdeep_x0")
+extract name="Pdeep_mid" (9 - $"Pdeep_x0")
+extract name="Pdeep_hi" (10.25 - $"Pdeep_x0")
+extract name="Pdeep_Lmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P",x.min=$"Pdeep_lo" x.max=$"Pdeep_mid"))
+extract name="Pdeep_Lmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P",x.min=$"Pdeep_lo" x.max=$"Pdeep_mid"))
+extract name="Pdeep_Rmin" min(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P",x.min=$"Pdeep_mid" x.max=$"Pdeep_hi"))
+extract name="Pdeep_Rmax" max(curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P",x.min=$"Pdeep_mid" x.max=$"Pdeep_hi"))
+extract name="Pdeep_Lsign" ($"Pdeep_Lmin" * 1e-18 * $"Pdeep_Lmax" * 1e-18)
+extract name="Pdeep_Rsign" ($"Pdeep_Rmin" * 1e-18 * $"Pdeep_Rmax" * 1e-18)
+if cond = ( $Pdeep_Lsign < 0 )
+if cond = ( $Pdeep_Rsign < 0 )
+extract name="Pdeep_pair_found" (1.0)
+extract name="Pdeep_L" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P",x.min=$"Pdeep_lo" x.max=$"Pdeep_mid") where y.val=0 and val.occno=1
+extract name="Pdeep_XL_um" ($"Pdeep_x0" + $"Pdeep_L")
+extract name="Pdeep_R" x.val from curve(depth,impurity="Net Doping" material="Silicon" \
+    mat.occno=2 y.val=$"Ybelow_P",x.min=$"Pdeep_mid" x.max=$"Pdeep_hi") where y.val=0 and val.occno=1
+extract name="Pdeep_XR_um" ($"Pdeep_x0" + $"Pdeep_R")
+extract name="Leff_PMOS_below_proxy_um" ($"Pdeep_R" - $"Pdeep_L")
+else
+extract name="Pdeep_pair_found" (0.0)
+if.end
+else
+extract name="Pdeep_pair_found" (0.0)
+if.end
+if.end
+if.end
+# --------------------------------------------------------------------
+# G. ATLAS DC verification. Both rails start from fresh equilibrium.
+# Use the conducting NMOS to hold the output low during VDD ramp-up.
+# The gate-first sequence is numerical initialization only. The common
+# output is current-controlled at zero external current throughout.
+# The return sweep is logged separately from the rising input VTC.
+# Rail_ok and Span_ok are bias checks. They do not prove inversion.
+# Inspect every log for missing points, cutbacks and nonmonotonic curves.
+# --------------------------------------------------------------------
+# 3.30 V test
+go atlas noauto simflags="-P 4"
+mesh infile=t2r10_final.str
+models cvt consrh print
+contact name=pgate common=ngate short
+contact name=pdrain common=ndrain short
+contact name=ndrain current
+contact name=ntap common=psource
+method newton itlimit=45 trap maxtrap=6
+solve init
+solve vngate=0 vnsource=0 vsubstrate=0 vpsource=0 indrain=0
+
+# Establish conduction through NMOS before applying positive supply bias.
+log outfile=t2r11_33_boot.log
+solve vngate=0.0 indrain=0
+solve vngate=0.05 vstep=0.05 vfinal=3.30 name=ngate
+solve vpsource=0.005
+solve vpsource=0.010
+solve vpsource=0.020 vstep=0.010 vfinal=0.10 name=psource
+solve vpsource=0.15 vstep=0.05 vfinal=3.30 name=psource
+log off
+extract init infile="t2r11_33_boot.log"
+extract name="V33_boot_DD" max(curve(v."ngate",v."psource"))
+extract name="V33_boot_tap" max(curve(v."ngate",v."ntap"))
+extract name="V33_boot_in" max(curve(v."ngate",v."ngate"))
+extract name="V33_boot_err" (abs($"V33_boot_DD"-3.30)+abs($"V33_boot_tap"-3.30)+abs($"V33_boot_in"-3.30))
+if cond = ( $V33_boot_err < 0.001 )
+extract name="V33_Rail_ok" (1.0)
+save outfile=t2r11_33_high_in.str master
+log outfile=t2r11_33_down.log
+solve vngate=3.30 indrain=0
+solve vngate=3.25 vstep=-0.05 vfinal=0.00 name=ngate
+log off
+extract init infile="t2r11_33_down.log"
+extract name="V33_down_end" min(curve(v."ngate",v."ngate"))
+if cond = ( $V33_down_end < 0.0001 )
+save outfile=t2r11_33_low_in.str master
+log outfile=t2r11_33.log
+solve vngate=0.00 indrain=0
+solve vngate=0.05 vstep=0.05 vfinal=1.00 name=ngate
+solve vngate=1.02 vstep=0.02 vfinal=2.40 name=ngate
+solve vngate=2.45 vstep=0.05 vfinal=3.30 name=ngate
+log off
+save outfile=t2r11_33_end.str master
+
+# Raw voltage and current records. Read the internal voltage on ndrain.
+extract init infile="t2r11_33.log"
+extract name="V33_vtc" curve(v."ngate",vint."ndrain") outfile="t2r11_V33_vtc.dat"
+extract name="V33_IDD" curve(v."ngate",abs(i."psource"+i."ntap")) outfile="t2r11_V33_IDD.dat"
+extract name="V33_Isub" curve(v."ngate",i."substrate") outfile="t2r11_V33_Isub.dat"
+extract name="V33_Vin_last" max(curve(v."ngate",v."ngate"))
+extract name="V33_VDD_min" min(curve(v."ngate",v."psource"))
+extract name="V33_VDD_max" max(curve(v."ngate",v."psource"))
+extract name="V33_Iout_absmax" max(curve(v."ngate",abs(i."ndrain")))
+extract name="V33_Isub_absmax" max(curve(v."ngate",abs(i."substrate")))
+extract name="V33_IDD_peak" max(curve(v."ngate",abs(i."psource"+i."ntap")))
+extract name="V33_Vin_first" min(curve(v."ngate",v."ngate"))
+extract name="V33_tap_min" min(curve(v."ngate",v."ntap"))
+extract name="V33_tap_max" max(curve(v."ngate",v."ntap"))
+extract name="V33_rail_dev" (abs($"V33_VDD_min"-3.30)+abs($"V33_VDD_max"-3.30))
+extract name="V33_tap_dev" (abs($"V33_tap_min"-3.30)+abs($"V33_tap_max"-3.30))
+extract name="V33_span_err" ($"V33_rail_dev"+$"V33_tap_dev"+abs($"V33_Vin_first")+abs($"V33_Vin_last"-3.30))
+if cond = ( $V33_span_err < 0.001 )
+extract name="V33_Span_ok" (1.0)
+extract name="V33_Vout_0" y.val from curve(v."ngate",vint."ndrain") where x.val=0
+extract name="V33_Vout_VDD" y.val from curve(v."ngate",vint."ndrain") where x.val=3.3
+extract name="V33_IDD_0" y.val from curve(v."ngate",abs(i."psource"+i."ntap")) where x.val=0
+extract name="V33_IDD_VDD" y.val from curve(v."ngate",abs(i."psource"+i."ntap")) where x.val=3.3
+extract name="V33_Isub_0" y.val from curve(v."ngate",i."substrate") where x.val=0
+extract name="V33_Isub_VDD" y.val from curve(v."ngate",i."substrate") where x.val=3.3
+extract name="V33_Pstatic_0_Wum" (3.3 * $"V33_IDD_0")
+extract name="V33_Pstatic_VDD_Wum" (3.3 * $"V33_IDD_VDD")
+extract name="V33_steepest_slope" slope(minslope(curve(v."ngate",vint."ndrain")))
+# Check opposite output levels before looking for crossings.
+if cond = ( $V33_Vout_0 > 1.65 )
+if cond = ( $V33_Vout_VDD < 1.65 )
+extract name="V33_VM" x.val from curve(v."ngate",vint."ndrain" - v."ngate") where y.val=0
+extract name="V33_Vin_half" x.val from curve(v."ngate",vint."ndrain") where y.val=1.65
+# Verify the two -1 crossings visually before quoting noise margins.
+extract name="V33_slope" deriv(v."ngate",vint."ndrain") outfile="t2r11_V33_slope.dat"
+extract name="V33_dmin" min(deriv(v."ngate",vint."ndrain"))
+extract name="V33_dstart" y.val from deriv(v."ngate",vint."ndrain") where x.val=0.10
+extract name="V33_dend" y.val from deriv(v."ngate",vint."ndrain") where x.val=3.20
+if cond = ( $V33_dmin < -1.0 )
+if cond = ( $V33_dstart > -1.0 )
+if cond = ( $V33_dend > -1.0 )
+extract name="V33_VIL" x.val from deriv(v."ngate",vint."ndrain") where y.val=-1.0 and val.occno=1
+extract name="V33_VOH" y.val from curve(v."ngate",vint."ndrain") where x.val=$"V33_VIL"
+extract name="V33_VIH" x.val from deriv(v."ngate",vint."ndrain") where y.val=-1.0 and val.occno=2
+extract name="V33_VOL" y.val from curve(v."ngate",vint."ndrain") where x.val=$"V33_VIH"
+extract name="V33_NML" ($"V33_VIL" - $"V33_VOL")
+extract name="V33_NMH" ($"V33_VOH" - $"V33_VIH")
+if.end
+if.end
+if.end
+if.end
+if.end
+else
+extract name="V33_Span_ok" (0.0)
+if.end
+else
+extract name="V33_Down_failed" (1.0)
+if.end
+else
+extract name="V33_Rail_ok" (0.0)
+if.end
+# --------------------------------------------------------------------
+# 5.00 V test
+go atlas noauto simflags="-P 4"
+mesh infile=t2r10_final.str
+models cvt consrh print
+contact name=pgate common=ngate short
+contact name=pdrain common=ndrain short
+contact name=ndrain current
+contact name=ntap common=psource
+method newton itlimit=45 trap maxtrap=6
+solve init
+solve vngate=0 vnsource=0 vsubstrate=0 vpsource=0 indrain=0
+
+# Establish conduction through NMOS before applying positive supply bias.
+log outfile=t2r11_50_boot.log
+solve vngate=0.0 indrain=0
+solve vngate=0.05 vstep=0.05 vfinal=5.00 name=ngate
+solve vpsource=0.005
+solve vpsource=0.010
+solve vpsource=0.020 vstep=0.010 vfinal=0.10 name=psource
+solve vpsource=0.15 vstep=0.05 vfinal=5.00 name=psource
+log off
+extract init infile="t2r11_50_boot.log"
+extract name="V50_boot_DD" max(curve(v."ngate",v."psource"))
+extract name="V50_boot_tap" max(curve(v."ngate",v."ntap"))
+extract name="V50_boot_in" max(curve(v."ngate",v."ngate"))
+extract name="V50_boot_err" (abs($"V50_boot_DD"-5.00)+abs($"V50_boot_tap"-5.00)+abs($"V50_boot_in"-5.00))
+if cond = ( $V50_boot_err < 0.001 )
+extract name="V50_Rail_ok" (1.0)
+save outfile=t2r11_50_high_in.str master
+log outfile=t2r11_50_down.log
+solve vngate=5.00 indrain=0
+solve vngate=4.95 vstep=-0.05 vfinal=0.00 name=ngate
+log off
+extract init infile="t2r11_50_down.log"
+extract name="V50_down_end" min(curve(v."ngate",v."ngate"))
+if cond = ( $V50_down_end < 0.0001 )
+save outfile=t2r11_50_low_in.str master
+log outfile=t2r11_50.log
+solve vngate=0.00 indrain=0
+solve vngate=0.05 vstep=0.05 vfinal=1.50 name=ngate
+solve vngate=1.52 vstep=0.02 vfinal=3.50 name=ngate
+solve vngate=3.55 vstep=0.05 vfinal=5.00 name=ngate
+log off
+save outfile=t2r11_50_end.str master
+
+# Raw voltage and current records. Read the internal voltage on ndrain.
+extract init infile="t2r11_50.log"
+extract name="V50_vtc" curve(v."ngate",vint."ndrain") outfile="t2r11_V50_vtc.dat"
+extract name="V50_IDD" curve(v."ngate",abs(i."psource"+i."ntap")) outfile="t2r11_V50_IDD.dat"
+extract name="V50_Isub" curve(v."ngate",i."substrate") outfile="t2r11_V50_Isub.dat"
+extract name="V50_Vin_last" max(curve(v."ngate",v."ngate"))
+extract name="V50_VDD_min" min(curve(v."ngate",v."psource"))
+extract name="V50_VDD_max" max(curve(v."ngate",v."psource"))
+extract name="V50_Iout_absmax" max(curve(v."ngate",abs(i."ndrain")))
+extract name="V50_Isub_absmax" max(curve(v."ngate",abs(i."substrate")))
+extract name="V50_IDD_peak" max(curve(v."ngate",abs(i."psource"+i."ntap")))
+extract name="V50_Vin_first" min(curve(v."ngate",v."ngate"))
+extract name="V50_tap_min" min(curve(v."ngate",v."ntap"))
+extract name="V50_tap_max" max(curve(v."ngate",v."ntap"))
+extract name="V50_rail_dev" (abs($"V50_VDD_min"-5.00)+abs($"V50_VDD_max"-5.00))
+extract name="V50_tap_dev" (abs($"V50_tap_min"-5.00)+abs($"V50_tap_max"-5.00))
+extract name="V50_span_err" ($"V50_rail_dev"+$"V50_tap_dev"+abs($"V50_Vin_first")+abs($"V50_Vin_last"-5.00))
+if cond = ( $V50_span_err < 0.001 )
+extract name="V50_Span_ok" (1.0)
+extract name="V50_Vout_0" y.val from curve(v."ngate",vint."ndrain") where x.val=0
+extract name="V50_Vout_VDD" y.val from curve(v."ngate",vint."ndrain") where x.val=5.0
+extract name="V50_IDD_0" y.val from curve(v."ngate",abs(i."psource"+i."ntap")) where x.val=0
+extract name="V50_IDD_VDD" y.val from curve(v."ngate",abs(i."psource"+i."ntap")) where x.val=5.0
+extract name="V50_Isub_0" y.val from curve(v."ngate",i."substrate") where x.val=0
+extract name="V50_Isub_VDD" y.val from curve(v."ngate",i."substrate") where x.val=5.0
+extract name="V50_Pstatic_0_Wum" (5.0 * $"V50_IDD_0")
+extract name="V50_Pstatic_VDD_Wum" (5.0 * $"V50_IDD_VDD")
+extract name="V50_steepest_slope" slope(minslope(curve(v."ngate",vint."ndrain")))
+# Check opposite output levels before looking for crossings.
+if cond = ( $V50_Vout_0 > 2.5 )
+if cond = ( $V50_Vout_VDD < 2.5 )
+extract name="V50_VM" x.val from curve(v."ngate",vint."ndrain" - v."ngate") where y.val=0
+extract name="V50_Vin_half" x.val from curve(v."ngate",vint."ndrain") where y.val=2.5
+# Verify the two -1 crossings visually before quoting noise margins.
+extract name="V50_slope" deriv(v."ngate",vint."ndrain") outfile="t2r11_V50_slope.dat"
+extract name="V50_dmin" min(deriv(v."ngate",vint."ndrain"))
+extract name="V50_dstart" y.val from deriv(v."ngate",vint."ndrain") where x.val=0.10
+extract name="V50_dend" y.val from deriv(v."ngate",vint."ndrain") where x.val=4.90
+if cond = ( $V50_dmin < -1.0 )
+if cond = ( $V50_dstart > -1.0 )
+if cond = ( $V50_dend > -1.0 )
+extract name="V50_VIL" x.val from deriv(v."ngate",vint."ndrain") where y.val=-1.0 and val.occno=1
+extract name="V50_VOH" y.val from curve(v."ngate",vint."ndrain") where x.val=$"V50_VIL"
+extract name="V50_VIH" x.val from deriv(v."ngate",vint."ndrain") where y.val=-1.0 and val.occno=2
+extract name="V50_VOL" y.val from curve(v."ngate",vint."ndrain") where x.val=$"V50_VIH"
+extract name="V50_NML" ($"V50_VIL" - $"V50_VOL")
+extract name="V50_NMH" ($"V50_VOH" - $"V50_VIH")
+if.end
+if.end
+if.end
+if.end
+if.end
+else
+extract name="V50_Span_ok" (0.0)
+if.end
+else
+extract name="V50_Down_failed" (1.0)
+if.end
+else
+extract name="V50_Rail_ok" (0.0)
+if.end
+# ======================================================================
+# RESULTS GUIDE
+# Use DeckBuild results.final to check the native extraction values.
+# In TonyPlot, open t2r10_final.str for materials, junctions, mesh and doping.
+# Vertical cuts at x=3.00, 1.75, 9.00 and 7.75 um give NC, NS, PC and PS.
+# Show net doping, B, P and As. Use the reported Ycut_N and Ycut_P for
+# lateral profiles. Check N05_pair_found and P05_pair_found before quoting
+# a length. Lateral .dat files use local distance from the silicon segment.
+#
+# The nominal test is 5 V. A second test uses 3.3 V. For each test confirm
+# Rail_ok=1 and Span_ok=1, correct supply and tap levels, high output at
+# zero input, low output at full input and a falling transition. Inspect
+# convergence messages. VM is the input at Vout=Vin. Vin_half is different.
+# *_boot.log is startup. *_down.log is the falling-input check. A missing
+# forward log means startup or the reverse sweep may have failed.
+#
+# In TonyPlot use File > Open after the run. Do not rerun for more views.
+# Only the final ATHENA structure is opened automatically.
+# tonyplot t2r11_V50_vtc.dat
+# tonyplot t2r11_V33_vtc.dat
+# tonyplot t2r11_50.log
+# tonyplot t2r11_33.log
+# X = Ngate Voltage. Y = Ndrain Internal Voltage. Use linear volts.
+tonyplot t2r10_final.str
+quit
